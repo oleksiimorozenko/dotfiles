@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# tfclean: delete Terraform's .terraform working dirs (provider binaries and
+# module copies); `terraform init` rebuilds them. Lock files and local state
+# (terraform.tfstate*) live outside .terraform and are never touched.
+#
+# .terraform/environment holds the selected CLI workspace, so after a clean,
+# init starts on "default" (or asks, with a tags-based cloud block).
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: tfclean [-r] [-n] [DIR]
+
+Delete DIR/.terraform. DIR defaults to the current directory.
+
+  -r, --recursive  delete every .terraform under DIR
+  -n, --dry-run    list what would be deleted and its size, delete nothing
+  -h, --help       show this help
+EOF
+}
+
+human() {
+  awk -v k="$1" 'BEGIN {
+    if (k >= 1048576) printf "%.1fG", k / 1048576
+    else if (k >= 1024) printf "%.0fM", k / 1024
+    else printf "%dK", k
+  }'
+}
+
+recursive=0
+dry_run=0
+dir=.
+while [ $# -gt 0 ]; do
+  case $1 in
+    -r | --recursive) recursive=1 ;;
+    -n | --dry-run) dry_run=1 ;;
+    -rn | -nr) recursive=1 dry_run=1 ;;
+    -h | --help) usage; exit 0 ;;
+    -*) printf 'tfclean: unknown option: %s\n' "$1" >&2; usage >&2; exit 2 ;;
+    *) dir=$1 ;;
+  esac
+  shift
+done
+
+if [ ! -d "$dir" ]; then
+  printf 'tfclean: not a directory: %s\n' "$dir" >&2
+  exit 2
+fi
+
+find_dirs() {
+  if [ "$recursive" -eq 1 ]; then
+    find "$dir" -type d -name .terraform -prune -print0
+  else
+    find "$dir" -maxdepth 1 -type d -name .terraform -print0
+  fi
+}
+
+count=0
+total_kb=0
+while IFS= read -r -d '' d; do
+  kb=$(du -sk "$d" | cut -f1)
+  count=$((count + 1))
+  total_kb=$((total_kb + kb))
+  if [ "$dry_run" -eq 1 ]; then
+    printf '%s\t%s\n' "$(human "$kb")" "$d"
+  else
+    rm -rf -- "$d"
+    printf 'deleted %s\t%s\n' "$(human "$kb")" "$d"
+  fi
+done < <(find_dirs)
+
+if [ "$count" -eq 0 ]; then
+  printf 'tfclean: nothing to delete in %s\n' "$dir"
+  exit 0
+fi
+
+if [ "$dry_run" -eq 1 ]; then
+  printf 'would delete %d dirs, %s\n' "$count" "$(human "$total_kb")"
+else
+  printf 'deleted %d dirs, %s\n' "$count" "$(human "$total_kb")"
+fi
