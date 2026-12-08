@@ -39,6 +39,14 @@ else
   echo "already installed: $(tflint --version | head -1)"
 fi
 
+log "Azure CLI (homebrew-core moved it to a macOS-only cask)"
+if ! have az; then
+  # Microsoft's script adds their apt repo and installs the azure-cli package
+  curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+else
+  echo "already installed: $(az version --query '"azure-cli"' -o tsv)"
+fi
+
 # ------------------------------------------------------------------------------
 # Fonts
 # ------------------------------------------------------------------------------

@@ -84,11 +84,10 @@ logged in. Peers connect to each instance on its own sync port.
 
 | Brewfile entry | Why | Linux install |
 |---|---|---|
-| `tflint` | Not in homebrew-core for Linux. `terraform-linters/tap` ships it as a **cask**, so it is macOS-only there too | `curl -s https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh \| bash` |
 | `telnet` | No Linux bottle, so brew would build it from source for no reason | `sudo apt install telnet` |
 
-Those are the only two core formulae in the Brewfile without a usable Linux
-build. The other 56 resolve, pulling ~217 packages with dependencies.
+That is the only core formula in the Brewfile without a usable Linux build.
+The rest resolve, pulling ~217 packages with dependencies.
 
 ### Casks
 
@@ -98,6 +97,8 @@ Brewfile. Linux equivalents:
 | Cask | What | Linux install | Worth it on a remote box? |
 |---|---|---|---|
 | `claude-code` | Claude Code | `curl -fsSL https://claude.ai/install.sh \| bash` (native installer, no Node) | **Yes**, usually the whole point |
+| `tflint` | Terraform linter. Removed from homebrew-core (BUSL); `terraform-linters/tap` ships a macOS-only cask | `curl -s https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh \| bash` | Yes, if you run Terraform there |
+| `azure-cli` | Azure CLI. homebrew-core moved it to a macOS-only cask in 2026-10 | `curl -sL https://aka.ms/InstallAzureCLIDeb \| sudo bash` (Microsoft apt repo) | Yes, if you work with Azure there |
 | `git-credential-manager` | Git credential helper | `.deb` from `git-ecosystem/git-credential-manager` releases | Only if not using SSH keys |
 | `visual-studio-code` | Editor | Microsoft apt repo | Only with a desktop |
 | `freelens` | Kubernetes IDE | `.deb` or AppImage from GitHub releases | Only with a desktop |

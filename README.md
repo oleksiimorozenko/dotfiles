@@ -194,7 +194,7 @@ and refuses to load them when `HOMEBREW_REQUIRE_TAP_TRUST` is set. `brew bundle`
 auto-taps but does not trust, so trust them once per machine:
 
 ```bash
-brew trust hashicorp/tap oleksiimorozenko/tap Azure/kubelogin manaflow-ai/cmux siderolabs/tap
+brew trust hashicorp/tap oleksiimorozenko/tap Azure/kubelogin manaflow-ai/cmux siderolabs/tap terraform-linters/tap
 ```
 
 Trust is per-machine state (`~/.config/homebrew/trust.json`) and is intentionally
@@ -618,7 +618,7 @@ reload
 **Homebrew "Skipping ... because it is not trusted" warnings:**
 ```bash
 # Trust the taps this repo uses (per-machine; not stored in the Brewfile)
-brew trust hashicorp/tap oleksiimorozenko/tap Azure/kubelogin manaflow-ai/cmux siderolabs/tap
+brew trust hashicorp/tap oleksiimorozenko/tap Azure/kubelogin manaflow-ai/cmux siderolabs/tap terraform-linters/tap
 
 # Warnings for taps you no longer use? Untap them instead:
 brew untap derailed/k9s   # k9s is in homebrew-core; this tap only shadows it

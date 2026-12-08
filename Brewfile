@@ -15,7 +15,7 @@
 #   so on a fresh machine trust the taps this file relies on (per-machine state,
 #   stored in ~/.config/homebrew/trust.json — it cannot live in this Brewfile):
 #
-#     brew trust hashicorp/tap oleksiimorozenko/tap Azure/kubelogin manaflow-ai/cmux siderolabs/tap
+#     brew trust hashicorp/tap oleksiimorozenko/tap Azure/kubelogin manaflow-ai/cmux siderolabs/tap terraform-linters/tap
 #
 #   Do NOT tap derailed/k9s — k9s lives in homebrew-core and the tap only shadows
 #   it. Untrusted-tap warnings for taps not listed above come from tools this file
@@ -126,10 +126,10 @@ brew "ansible"                 # Configuration management
 brew "hashicorp/tap/terraform" # Infrastructure as Code (tap needs `brew trust`; removed from core under BUSL)
 # brew "terragrunt"            # Terraform wrapper
 if OS.mac?
-  brew "tflint"                # Terraform linter (macOS only on brew: not in
-                               # homebrew-core for Linux, and terraform-linters/tap
-                               # ships it as a cask. On Linux install via the
-                               # upstream script instead.)
+  # Terraform linter. Dropped from homebrew-core in 2026-05 (BUSL); the upstream
+  # tap ships a macOS-only cask. Linux gets it from deps-linux.
+  tap "terraform-linters/tap"  # needs `brew trust`
+  cask "terraform-linters/tap/tflint"
 end
 brew "tfsec"                   # Terraform security scanner
 brew "terraform-docs"          # Generate Terraform documentation
@@ -159,7 +159,10 @@ brew "awscli"                       # AWS CLI v2
 # ------------------------------------------------------------------------------
 # Azure
 # ------------------------------------------------------------------------------
-brew "azure-cli"               # Azure command-line interface
+if OS.mac?
+  cask "azure-cli"             # Azure CLI. Moved from core to a macOS-only cask
+                               # in 2026-10; Linux gets it from deps-linux.
+end
 tap "Azure/kubelogin"               # needs `brew trust`
 brew "Azure/kubelogin/kubelogin"  # Kubernetes login for Azure
 
