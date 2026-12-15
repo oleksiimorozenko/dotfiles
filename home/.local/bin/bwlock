@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# bwlock: lock the Bitwarden CLI and delete the saved session key, so nothing
+# (agents included) can read secrets until the next bwunlock. Locking also
+# kills any other copy of the session key.
+set -euo pipefail
+
+session_file="${BW_SESSION_FILE:-$HOME/.config/bw/session}"
+
+die() { echo "bwlock: $*" >&2; exit 1; }
+
+state() {
+  BW_SESSION="$(cat "$session_file" 2>/dev/null || true)" bw status 2>/dev/null |
+    jq -r '"bw: \(.status), \(.userEmail // "no account"), last sync \(.lastSync // "never")"'
+}
+
+command -v bw >/dev/null 2>&1 || die "bw not found"
+command -v jq >/dev/null 2>&1 || die "jq not found"
+
+BW_SESSION="$(cat "$session_file" 2>/dev/null || true)" bw lock >/dev/null 2>&1 || true
+rm -f "$session_file"
+state

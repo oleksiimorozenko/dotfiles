@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# bwunlock: unlock the Bitwarden CLI and save the session key for bwsecret.
+# If the saved session still works it only shows the state. A CLI session
+# never times out; it lasts until bwlock (the desktop app's lock doesn't
+# touch it).
+set -euo pipefail
+
+session_file="${BW_SESSION_FILE:-$HOME/.config/bw/session}"
+
+die() { echo "bwunlock: $*" >&2; exit 1; }
+
+state() {
+  BW_SESSION="$(cat "$session_file" 2>/dev/null || true)" bw status 2>/dev/null |
+    jq -r '"bw: \(.status), \(.userEmail // "no account"), last sync \(.lastSync // "never")"'
+}
+
+command -v bw >/dev/null 2>&1 || die "bw not found"
+command -v jq >/dev/null 2>&1 || die "jq not found"
+
+status="$(BW_SESSION="$(cat "$session_file" 2>/dev/null || true)" bw status | jq -r .status)"
+case "$status" in
+  unauthenticated) die "not logged in, run bwlogin" ;;
+  locked)
+    umask 077
+    mkdir -p "$(dirname "$session_file")"
+    key="$(bw unlock --raw)"
+    printf '%s' "$key" > "$session_file"
+    # Pick up items added in the web vault since the last sync.
+    BW_SESSION="$key" bw sync >/dev/null
+    ;;
+esac
+state

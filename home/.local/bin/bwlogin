@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# bwlogin: log the Bitwarden CLI in and save the session key where bwsecret
+# and the other bw* helpers read it. A login also unlocks, so there's no
+# bwunlock needed right after it.
+#
+# The key lives in a file, not in an exported BW_SESSION, because each agent
+# shell is a fresh process that never sees an export from your terminal.
+set -euo pipefail
+
+session_file="${BW_SESSION_FILE:-$HOME/.config/bw/session}"
+
+die() { echo "bwlogin: $*" >&2; exit 1; }
+
+state() {
+  BW_SESSION="$(cat "$session_file" 2>/dev/null || true)" bw status 2>/dev/null |
+    jq -r '"bw: \(.status), \(.userEmail // "no account"), last sync \(.lastSync // "never")"'
+}
+
+command -v bw >/dev/null 2>&1 || die "bw not found"
+command -v jq >/dev/null 2>&1 || die "jq not found"
+
+if [[ "$(bw status | jq -r .status)" != unauthenticated ]]; then
+  state
+  echo "bwlogin: already logged in, use bwunlock" >&2
+  exit 0
+fi
+
+umask 077
+mkdir -p "$(dirname "$session_file")"
+key="$(bw login --raw "$@")"
+printf '%s' "$key" > "$session_file"
+state
