@@ -1,0 +1,3 @@
+#!/bin/sh
+# Secrets and private markers in every commit being pushed, messages included. See publish-scan.py.
+exec "$(dirname "$0")/publish-scan.py" pre-push "$@"

@@ -79,6 +79,17 @@ if [[ -d "$VAULT/_claude/commands" ]]; then
   done
 fi
 
+# Publish guard for this public repo: its own git hooks, plus the vault's private marker list
+# (see .githooks/publish-scan.py). Without a list in this vault the hooks still run gitleaks.
+git -C "$DOTFILES" config core.hooksPath .githooks
+MARKERS="$VAULT/_claude/hooks/publish-markers.local.txt"
+if [[ -f "$MARKERS" ]]; then
+  git -C "$DOTFILES" config publish.markers "$MARKERS"
+  echo "publish guard: .githooks with ${MARKERS/#$HOME/\~}"
+else
+  echo "NOTE: no ${MARKERS/#$HOME/\~}; the dotfiles hooks check secrets only"
+fi
+
 # Git identity check (non-destructive; warns only)
 GITLOCAL="$HOME/.config/git/config.local"
 if [[ -f "$GITLOCAL" ]] && ! grep -q 'gitdir:~/obsidian/' "$GITLOCAL"; then

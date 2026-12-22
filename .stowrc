@@ -9,6 +9,8 @@
 --ignore=\.git
 --ignore=\.gitignore
 --ignore=\.DS_Store
+# .githooks/ is this repo's publish guard (core.hooksPath), not a config package
+--ignore=\.githooks
 --ignore=Makefile
 --ignore=Brewfile
 --ignore=Dockerfile

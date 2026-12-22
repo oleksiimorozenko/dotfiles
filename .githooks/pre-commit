@@ -1,0 +1,3 @@
+#!/bin/sh
+# Secrets and private markers, staged changes only. See publish-scan.py.
+exec "$(dirname "$0")/publish-scan.py" pre-commit
