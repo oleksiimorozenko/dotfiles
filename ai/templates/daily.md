@@ -3,7 +3,7 @@ description: Build or refresh today's daily work-log note
 argument-hint: "[YYYY-MM-DD]  # optional, defaults to today (for backfill)"
 ---
 
-<!-- Template: copy to <vault>/_claude/commands/daily.md, fill the parameters,
+<!-- Template: copy to <vault>/_claude/skills/daily/SKILL.md, fill the parameters,
      delete the sections that don't apply, delete this comment. -->
 
 Context parameters (fill per vault):
@@ -18,7 +18,7 @@ Context parameters (fill per vault):
 
 Build or refresh the daily note at `<VAULT>/daily/<DATE>.md`: a work log / retro rollup of what I did that day, harvested from git, tickets, and the vault.
 
-`DATE` = `$1` if given (backfill), else today (`date +%F`). Backfill caveat: git is accurate for any past date; ticket and Slack "today" filters are only reliable for the current day, so note possible gaps in those sections when backfilling.
+`DATE` = `$ARGUMENTS` if given (backfill), else today (`date +%F`). Backfill caveat: git is accurate for any past date; ticket and Slack "today" filters are only reliable for the current day, so note possible gaps in those sections when backfilling.
 
 ## 1. Ensure the note exists
 

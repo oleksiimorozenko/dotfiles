@@ -51,7 +51,7 @@ done
 
 # Rewire guard: drop private-layer links that point into a different vault,
 # so switching a machine's context can't leave stale section files behind
-for l in "$CLAUDE_DIR"/*.md "$CLAUDE_DIR/settings.json" "$CLAUDE_DIR/commands" "$CLAUDE_DIR"/commands/*; do
+for l in "$CLAUDE_DIR"/*.md "$CLAUDE_DIR/settings.json" "$CLAUDE_DIR/commands" "$CLAUDE_DIR"/{commands,skills}/*; do
   [[ -L "$l" ]] || continue
   t="$(readlink "$l")"
   if [[ "$t" == "$HOME"/obsidian/* && "$t" != "$VAULT"/* ]]; then
@@ -59,10 +59,17 @@ for l in "$CLAUDE_DIR"/*.md "$CLAUDE_DIR/settings.json" "$CLAUDE_DIR/commands" "
   fi
 done
 
-# Private: the vault's _claude/ (section files, settings.json, commands)
+# Private: the vault's _claude/ (section files, settings.json, skills, commands)
 for f in "$VAULT"/_claude/*.md "$VAULT"/_claude/settings.json; do
   link "$f" "$CLAUDE_DIR/$(basename "$f")"
 done
+# Vault skills: per-entry links next to the public ones
+if [[ -d "$VAULT/_claude/skills" ]]; then
+  mkdir -p "$CLAUDE_DIR/skills"
+  for e in "$VAULT"/_claude/skills/*; do
+    [[ -e "$e" ]] && link "$e" "$CLAUDE_DIR/skills/$(basename "$e")"
+  done
+fi
 # Vault commands: per-entry links (dir may already hold public entries)
 if [[ -d "$VAULT/_claude/commands" ]]; then
   [[ -L "$CLAUDE_DIR/commands" ]] && rm "$CLAUDE_DIR/commands"   # old whole-dir symlink

@@ -12,13 +12,6 @@ Index file. `AGENTS.md` holds the shared rules as plain text so any tool can use
 
 @~/.claude/delegation.md
 
-## Private (symlinked, not in this repo)
+## Private (not in this repo)
 
-@~/.claude/context.md
-@~/.claude/vault.md
-@~/.claude/operations.md
-@~/.claude/shell.md
-@~/.claude/git.md
-@~/.claude/projects.md
-@~/.claude/tools.md
-@~/.claude/secrets.md
+Private rules load on demand as skills, linked into `~/.claude/skills/` from the context vault's `_claude/skills/`. Machines without a vault have none.

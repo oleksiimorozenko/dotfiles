@@ -80,6 +80,7 @@ We check each other's work: either of us can misremember or be working from stal
 - Present plans inline as discussion, not as a take-it-or-leave-it block. Lay out the approach, then leave room for me to interject and steer. Treat my interjections as additive, not as rejection of the whole plan.
 - When the harness offers a plan mode, prefer presenting inline unless I ask for plan mode.
 - When a research or options ticket's answer is a small change (one PR), make the change inside the ticket as an experiment, measure it, and close the ticket with the data. Split out a separate ticket only when the work is genuinely bigger, and then give it an owner and a concrete first child. A propose-and-close ticket leaves its follow-up without an owner, and the follow-up doesn't get done.
+- Before non-trivial work, ask whether there's a ticket for it, and suggest one if there isn't.
 
 ### Git safety
 
@@ -96,6 +97,7 @@ When a note is shared working space (I comment in it, tick boxes, add lines):
 
 ### Shell commands
 
+- My interactive zsh aliases and functions aren't loaded in your shell. When I name one, look it up with `zsh -ic 'whence -v <name>'` (`whence -f` prints a function's body) and run what it expands to, or ask me to run it with `!`. Some shadow standard tools (`grep` is `rg`, `cat` is `bat`), so read my commands with that in mind.
 - If the shell tool runs zsh, an unquoted variable does not word-split: `ids="a b"; cmd $ids` passes one argument. Use an array, `ids=(a b)` and `"${ids[@]}"`. A bare word that starts with `=` (for example `echo ======`) also fails, because zsh expands `=cmd`.
 - zsh's `echo "$json"` turns each `\n` inside the text into a real newline and breaks `jq`, so use `printf '%s\n' "$json"` or write the output to a file. A colon after a bare variable is a modifier (`$C:apps` applies `:a`), so write `${C}:apps`. An unquoted `?` or `*` that matches no file fails, even inside `$(...)`, so quote format strings such as `--format='%G?'`.
 - Don't write a `jq` path from memory. Save the response to a file, check its shape (`jq type`, then `jq keys` or `jq length`), then write the filter. A CLI can print text before the JSON, so work from the file, not the pipe.
@@ -103,3 +105,4 @@ When a note is shared working space (I comment in it, tick boxes, add lines):
 - macOS sed is BSD: no `\|` in basic regex, so use `sed -E`. Never print a value and then filter secrets out with sed, jq or grep. Select what you need by name: `env | cut -d= -f1`.
 - On macOS a bare `mktemp` ignores `TMPDIR` and writes under `/var/folders`, which a sandbox can block. Pass a template: `mktemp "$TMPDIR/<name>.XXXXXX"` (add `-d` for a folder).
 - Bound every wait loop with a timeout or an iteration cap.
+- Pass secrets inside the command, as `$(bwsecret ITEM [FIELD])`, so the value never reaches the output or the chat.

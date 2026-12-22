@@ -3,6 +3,8 @@ description: Health-check the current context vault (broken links, orphans, stal
 argument-hint: "[--stale-days N] [--todo-stale-days N]"
 ---
 
+If a `$`-placeholder below arrives unfilled, it stands for the text typed after the command name.
+
 Run the vault linter against this machine's context vault and triage the output.
 
 1. Identify the vault root (the repo `~/.claude/settings.json` is symlinked from, normally `~/obsidian/<ctx>`).

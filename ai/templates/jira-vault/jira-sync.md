@@ -3,7 +3,7 @@ description: Reconcile local Jira mirrors with the board (read-only against Jira
 argument-hint: "[7d|1m|since-last|free-form criteria]"
 ---
 
-<!-- Template: copy to <vault>/_claude/commands/jira-sync.md, replace <ctx> and
+<!-- Template: copy to <vault>/_claude/skills/jira-sync/SKILL.md, replace <ctx> and
      <PROJECT>, adapt folder names to the vault's stage layout (backlog/ ->
      active/ or sprint-*/ -> archive/), delete this comment. -->
 

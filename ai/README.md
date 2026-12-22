@@ -4,15 +4,15 @@ The shareable part of my AI assistant setup: the tool-neutral `AGENTS.md` plus t
 
 ## Layout
 
-- `CLAUDE.md`: index plus the Claude-only rules; imports `AGENTS.md` first, then the section files, by absolute path (`@~/.claude/...`). Public imports resolve from this repo; private ones (context, operations, secrets pointers, ...) from a per-context vault, and no-op on machines where they're absent.
+- `CLAUDE.md`: index plus the Claude-only rules; imports `AGENTS.md` and `delegation.md` by absolute path (`@~/.claude/...`). The private section files (context, operations, secrets pointers, ...) live in a per-context vault and load on demand as skills, so a machine without a vault simply has none.
 - `AGENTS.md`: the tool-neutral baseline (writing style, working principles). Plain text with no imports, so any tool can read it or have it pasted in.
 - `delegation.md`: when and how Claude delegates to subagents.
 - `hooks/`: docstyle enforcement. `docstyle-check.sh` is the shared checker; `docstyle-lint.sh` (PreToolUse) gates the text of `.md` writes before it lands and checks whole files when run by hand (`docstyle-lint.sh FILE...`), `docstyle-lint-prose.sh` (PreToolUse) gates prose posts for the MCP tools you list in `docstyle-prose-sources.tsv` (a documented, example-only base) plus a per-context overlay passed as a command arg. The engine and handlers live here; live rows are declared per context.
 - `skills/docstyle/`: the docstyle skill (registers, tiered vocabulary, detect/rewrite/edit passes).
-- `commands/`: shared slash commands available in every context (e.g. `/promote`, which generalizes a vault-local pattern into this repo, desensitized).
+- `skills/promote/`, `skills/lint-vault/`: shared skills available in every context; the folder name is the slash command (`/promote` generalizes a vault-local pattern into this repo, desensitized; `/lint-vault` health-checks a context vault).
 - `bin/bootstrap.sh`: wires `~/.claude` from this repo plus a context vault (idempotent; unlinks private-layer links left by another vault). `hooks/`, `skills/`, and `commands/` are linked per-entry into real dirs so public, private (vault), and machine-local entries can coexist. Usage: `ai/bin/bootstrap.sh ~/obsidian/<ctx>`.
 - `bin/audit.sh`: report-only convergence check for a context; prints what still diverges from the unified layout. Usage: `ai/bin/audit.sh ~/obsidian/<ctx>`.
-- `templates/`: per-context starting points (settings snippets, sync-vault and daily commands, daily note template, memory conventions, ticket-folder structure).
+- `templates/`: per-context starting points (settings snippets, sync-vault and daily skills, daily note template, memory conventions, ticket-folder structure).
 - `context-setup.md`: new-machine setup and the convergence checklist for older contexts.
 
 ## Architecture

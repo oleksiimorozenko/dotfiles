@@ -49,7 +49,14 @@ if [[ -d "$VAULT/_claude/commands" ]]; then
       && finding "link missing or wrong: ~/.claude/commands/$(basename "$e")"
   done
 fi
-for l in "$C"/*.md "$C"/settings.json "$C"/commands "$C"/commands/*; do
+if [[ -d "$VAULT/_claude/skills" ]]; then
+  for e in "$VAULT"/_claude/skills/*; do
+    [[ -e "$e" ]] || continue
+    [[ "$(readlink "$C/skills/$(basename "$e")" 2>/dev/null)" != "$e" ]] \
+      && finding "link missing or wrong: ~/.claude/skills/$(basename "$e")"
+  done
+fi
+for l in "$C"/*.md "$C"/settings.json "$C"/commands "$C"/{commands,skills}/*; do
   [[ -L "$l" ]] || continue
   t="$(readlink "$l")"
   [[ "$t" == "$HOME"/obsidian/* && "$t" != "$VAULT"/* ]] \
@@ -80,10 +87,17 @@ while IFS= read -r f; do
 done < <(find "$VAULT/memory" -maxdepth 1 -name '*_*' 2>/dev/null)
 [[ -f "$VAULT/memory/MEMORY.md" ]] && ! grep -qi 'core facts' "$VAULT/memory/MEMORY.md" \
   && finding "memory/MEMORY.md: missing the core-facts preamble (templates/memory-conventions.md)"
-CMD="$VAULT/_claude/commands"
-[[ -f "$CMD/sync-vault.md" ]] && ! grep -q 'pull --rebase' "$CMD/sync-vault.md" \
-  && finding "commands/sync-vault.md: not on pull --rebase (templates/sync-vault.md)"
-[[ -f "$CMD/daily.md" ]] || finding "commands/daily.md: missing (templates/daily.md)"
+SK="$VAULT/_claude/skills"
+[[ -f "$SK/sync-vault/SKILL.md" ]] && ! grep -q 'pull --rebase' "$SK/sync-vault/SKILL.md" \
+  && finding "skills/sync-vault: not on pull --rebase (templates/sync-vault.md)"
+[[ -f "$SK/daily/SKILL.md" ]] \
+  || finding "skills/daily/SKILL.md: missing (templates/daily.md; an old commands/daily.md moves there)"
+# CLAUDE.md doesn't import section files, so one no skill points at never loads
+for f in "$VAULT"/_claude/*.md; do
+  b="$(basename "$f")"
+  grep -qsF "_claude/$b" "$SK"/*/SKILL.md \
+    || finding "_claude/$b: no skill in _claude/skills points at it, so no session loads it (context-setup.md, B.3a)"
+done
 
 if ((N == 0)); then
   echo "OK: context converged."
