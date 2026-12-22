@@ -62,12 +62,21 @@ Both run as PreToolUse, so a violation is blocked before it lands. The `.md` hoo
           "command": "\"$HOME/.claude/hooks/docstyle-lint-prose.sh\"",
           "statusMessage": "docstyle lint (prose)" }
       ]
+    },
+    {
+      "matcher": "Bash",
+      "hooks": [
+        { "type": "command",
+          "command": "\"$HOME/.claude/hooks/docstyle-lint-cli.py\" \"$HOME/obsidian/<ctx>/_claude/hooks/docstyle-prose-commands.local.tsv\"" }
+      ]
     }
   ]
 }
 ```
 
 `docstyle-lint-prose.sh` is list-driven: the matcher names the tools to gate, and `hooks/docstyle-prose-sources.tsv` (sibling to the hook) maps each tool-name regex to how its prose is extracted (`jira`, or `flat:field1,field2`). To lint context-specific tools (e.g. Azure DevOps PRs), add them to the matcher, pass a second table path as a command arg (`docstyle-lint-prose.sh "$HOME/obsidian/<ctx>/_claude/hooks/docstyle-prose-sources.local.tsv"`), and add rows to that table (name it `.local.tsv` so it never collides with the public base table). Jira tool names differ by server: sooperset/mcp-atlassian uses `jira_add_comment|jira_create_issue|jira_update_issue`; the official Atlassian server uses `addCommentToJiraIssue|createJiraIssue|editJiraIssue` (update the matcher and the table row together).
+
+`docstyle-lint-cli.py` covers the same posts when they go out through a CLI instead of an MCP tool. It runs on every `Bash` call, parses the command, and reads the options a table names: `hooks/docstyle-prose-commands.tsv` (examples for `twg`, `slackcli`, `gh` and `git commit`, no live rows) and then the context's `docstyle-prose-commands.local.tsv`. It finds the text inline, in files, heredocs, pipes and `$(cat ...)`, costs about 0.1 s on commands that post nothing, and leaves no status message, since it runs on every command. Hermes Agent wires the same script as a `pre_tool_call` hook on `terminal`, with the overlay path as its argument.
 
 ## Hooks: SessionEnd nudges
 

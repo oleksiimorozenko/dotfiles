@@ -1,0 +1,38 @@
+# Prose lint commands (shared base): <program>  <subcommand regex>  <options>
+#
+# Read by docstyle-lint-cli.py, which also reads any overlay tables passed to it
+# as args. Rows that apply on all your machines can live here; anything
+# context-specific goes in that context's overlay table
+# (e.g. <vault>/_claude/hooks/docstyle-prose-commands.local.tsv). First match
+# wins; a command in no table is not linted.
+#
+# Columns are tab-separated. The program matches on basename; the regex must
+# match the subcommand words from the first one (words after an option, such as
+# the path in "git -C path", may come first). Options are
+# comma-separated, without the leading dashes:
+#   name          the option's value is the text
+#   @name         the value is a file to read ("-" or /dev/stdin: the command's stdin)
+#   json:name     the value is JSON; prose keys are read (summary, description, body, ADF text, ...)
+#   @json:name    a JSON file
+#   name/x        also the short option -x (as -x value, -x=value or -xvalue)
+# Option names change between CLI versions, so check the installed version's
+# --help before adding a row. A wrong name fails silent (post allowed).
+#
+# This base ships with no live rows. Enable per machine by adding rows (here if
+# shared, or in a context overlay). Examples to copy and adapt:
+#
+#   # Jira and Confluence with Atlassian's twg CLI (checked against twg 1.5):
+#   twg	jira workitem comment (create|update)	body,@body-file
+#   twg	jira workitem (create|update)	summary,description,@description-file,comment,json:fields-json,@json:fields-json-input
+#   twg	confluence (content|page) (create|update)	title,body,@body-file,json:edits,@json:edits-file
+#   twg	confluence (content|page) (comments|comment) (create|reply|update)	body,@body-file
+#
+#   # Slack with shaharia-lab/slackcli (checked against 0.20):
+#   slackcli	messages (send|draft|edit|schedule)	message,@message-file
+#
+#   # GitHub CLI pull requests and issues (checked against gh 2.106):
+#   gh	(pr|issue) (create|edit|comment)	title/t,body/b,@body-file/F
+#   gh	pr review	body/b,@body-file/F
+#
+#   # Commit messages (-m, -am, --message, -F/--file, heredocs):
+#   git	commit	message/m,@file/F
