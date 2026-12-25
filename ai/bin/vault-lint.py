@@ -3,7 +3,9 @@
        [--todo-dirs a,b] [--idea-dirs a,b] [--todo-stale-days N]
 Reports: broken wikilinks, orphan knowledge notes, missing frontmatter,
 stale `synced:` mirrors, oversized hot.md, open todos untouched for N days,
-todo/idea notes whose status doesn't match their folder. Read-only; exit 1 if issues found."""
+todo/idea notes whose status doesn't match their folder. Read-only; exit 1 if issues found.
+Folders listed in <vault>/.vault-lint-ignore (one vault-relative path per line, # for comments)
+are left out of every check but still count as link targets."""
 import os, re, sys, argparse, datetime, collections, subprocess
 
 ap = argparse.ArgumentParser()
@@ -20,6 +22,15 @@ kdirs, tdirs, idirs = dirlist(a.knowledge_dirs), dirlist(a.todo_dirs), dirlist(a
 OPEN, IDEA = ('todo', 'in-progress'), ('idea', 'graduated')
 SKIP = ('.git', '.obsidian')
 PLACEHOLDER = re.compile(r'[<>]|xxxx', re.I)
+# Verbatim archives (a retired tool's state) would only add noise, but notes may still link into them.
+try:
+    with open(os.path.join(V, '.vault-lint-ignore'), encoding='utf-8') as fh:
+        IGNORED = [l.strip().strip('/') for l in fh if l.strip() and not l.lstrip().startswith('#')]
+except OSError:
+    IGNORED = []
+def ignored(p):
+    r = os.path.relpath(p, V)
+    return any(r == d or r.startswith(d + os.sep) for d in IGNORED)
 
 names, docs = set(), {}
 for root, dirs, fs in os.walk(V):
@@ -28,7 +39,7 @@ for root, dirs, fs in os.walk(V):
         p = os.path.join(root, f)
         names.add(os.path.splitext(f)[0].lower())
         names.add(f.lower())  # embeds with extension: [[x.base]], [[img.png]]
-        if f.endswith('.md'):
+        if f.endswith('.md') and not ignored(p):
             try:
                 docs[p] = open(p, encoding='utf-8', errors='ignore').read()
             except OSError as e:  # sandboxed agents are denied some private notes

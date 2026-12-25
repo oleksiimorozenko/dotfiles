@@ -11,6 +11,7 @@ Run the vault linter against this machine's context vault and triage the output.
 2. Read the vault's `INDEX.md` to get its knowledge-note folders (Rules section) and its todo and idea folders (defaults `todos` and `ideas`), then run:
    `~/git/oleksiimorozenko/dotfiles/ai/bin/vault-lint.py ~/obsidian/<ctx> --knowledge-dirs <from INDEX rules> --todo-dirs <todo folders> --idea-dirs <idea folders> $ARGUMENTS`
    (assumes the dotfiles clone lives at `~/git/<user>/dotfiles`; adjust the path if it does not)
+   Folders listed in the vault's `.vault-lint-ignore` (verbatim archives of retired tools) are skipped; don't triage them.
 3. Triage the report with the user, don't mass-fix silently:
    - broken links → fix typos/renames; convert intentional future notes into real stubs or leave with a note
    - orphan knowledge notes → link from the right index/note, or archive
