@@ -9,8 +9,8 @@
 # The regex is anchored (^...$) against the tool name. Handlers:
 #     flat:f1,f2,...   extract those top-level .tool_input string fields
 #     atlassian        official Atlassian/Rovo jira+confluence: commentBody /
-#                      summary / title / body / description(string|ADF) /
-#                      fields(object -> summary, description)
+#                      summary / title / body(string|{value}) / edits[].value /
+#                      description(string|ADF) / fields(object -> summary, description)
 #     atlassian-custom sooperset/mcp-atlassian jira+confluence: comment / summary /
 #                      title / body / content / description(string|ADF) /
 #                      fields(JSON string -> summary, description)
@@ -46,7 +46,9 @@ case "$handler" in
     prog='
       def txt: if type=="string" then . elif type=="object" then [.. | .text? // empty] | join(" ") else empty end;
       def asobj: if type=="string" then (fromjson? // {}) else (. // {}) end;
-      [ .tool_input.commentBody?, .tool_input.summary?, .tool_input.title?, .tool_input.body?,
+      [ .tool_input.commentBody?, .tool_input.summary?, .tool_input.title?,
+        (.tool_input.body? | if type=="object" then .value? else . end),
+        (.tool_input.edits? | if type=="array" then (map(.value? | strings) | join("\n")) else empty end),
         (.tool_input.description? | txt),
         (.tool_input.fields | asobj | .summary?),
         (.tool_input.fields | asobj | .description? | txt)
