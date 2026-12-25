@@ -21,6 +21,7 @@ How I want any AI assistant or coding agent to work with me. Self-contained: not
 - Do what I asked, no more. Answer the question I put, not the topic around it. If I give a size (three lines, two checks), stay inside it. Add an extra option, warning or check only as one line after the answer, and only when it would change my decision.
 - When something exists (in a cloud account, a repo, a console) but no ticket tracks it, call it "exists, untracked, no ticket", not "started". Started and finished are different states too.
 - Cite code as `path:line` so I can jump to it.
+- Put every command in a fenced code block: each one I'm to run, even a single line or a slash command like `/exit`, and any you cite for me to reuse. Inline code is for names (files, flags, keys), never for a command to run.
 - Write clock times in ET (America/Toronto) and label them, for example "09:15 ET". When a tool shows UTC, convert it and add the UTC time in parentheses: "09:15 ET (13:15 UTC)".
 
 ### Sound human, not AI
@@ -114,7 +115,8 @@ When a note is shared working space (I comment in it, tick boxes, add lines):
 - zsh's `echo "$json"` turns each `\n` inside the text into a real newline and breaks `jq`, so use `printf '%s\n' "$json"` or write the output to a file. A colon after a bare variable is a modifier (`$C:apps` applies `:a`), so write `${C}:apps`. An unquoted `?` or `*` that matches no file fails, even inside `$(...)`, so quote format strings such as `--format='%G?'`.
 - Don't write a `jq` path from memory. Save the response to a file, check its shape (`jq type`, then `jq keys` or `jq length`), then write the filter. A CLI can print text before the JSON, so work from the file, not the pipe.
 - macOS ships bash 3.2, with no associative arrays and no `mapfile`. Write scripts for bash 3.2 or zsh.
-- macOS sed is BSD: no `\|` in basic regex, so use `sed -E`. Never print a value and then filter secrets out with sed, jq or grep. Select what you need by name: `env | cut -d= -f1`.
+- macOS sed is BSD: no `\|` in basic regex, so use `sed -E`. Never print a value and then filter secrets out with sed, jq or grep. Select what you need by name. List variable names with `python3 -c 'import os; print(*sorted(os.environ), sep="\n")'`, never by piping `env` or `printenv` through `cut` or `grep`: a multi-line value (a PEM key) prints its continuation lines whole.
+- An rg glob is matched against the path as rg sees it, so an anchored `--glob '!dir/**'` works only when rg searches the folder that holds `dir`. On an absolute or parent path it excludes nothing, so write `--glob '!**/dir/**'`.
 - On macOS a bare `mktemp` ignores `TMPDIR` and writes under `/var/folders`, which a sandbox can block. Pass a template: `mktemp "$TMPDIR/<name>.XXXXXX"` (add `-d` for a folder).
 - Bound every wait loop with a timeout or an iteration cap.
 - Pass secrets inside the command, as `$(bwsecret ITEM [FIELD])`, so the value never reaches the output or the chat.
