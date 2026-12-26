@@ -9,17 +9,18 @@
 #   brew bundle cleanup --force    # Remove packages not in this file
 #   brew bundle check              # Check if everything is installed
 #
-# Third-party tap trust (Homebrew 5.1+):
-#   Non-official taps are skipped by `brew update` and refused at load time when
-#   HOMEBREW_REQUIRE_TAP_TRUST is set. `brew bundle` auto-taps but does NOT trust,
-#   so on a fresh machine trust the taps this file relies on (per-machine state,
-#   stored in ~/.config/homebrew/trust.json — it cannot live in this Brewfile):
-#
-#     brew trust hashicorp/tap oleksiimorozenko/tap Azure/kubelogin manaflow-ai/cmux siderolabs/tap terraform-linters/tap
+# Third-party taps (Homebrew 6+ requires tap trust):
+#   Homebrew ignores formulae and casks from a non-official tap until they are
+#   trusted: `brew outdated` and `brew upgrade` skip them without an error. Each
+#   such entry below carries `trusted: true`, which `brew bundle` applies before
+#   installing, so trust is declared item by item here rather than per machine.
+#   A `brew bundle cleanup` that removes anything also resets the trust store to
+#   what this file declares.
 #
 #   Do NOT tap derailed/k9s — k9s lives in homebrew-core and the tap only shadows
 #   it. Untrusted-tap warnings for taps not listed above come from tools this file
-#   does not manage; `brew trust <tap>` to keep them or `brew untap <tap>` to remove.
+#   does not manage; `brew trust --formula <tap>/<name>` to keep one, or
+#   `brew untap <tap>` to remove the tap.
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
@@ -123,13 +124,13 @@ brew "rustup"                  # Rust toolchain installer
 brew "ansible"                 # Configuration management
 
 # Terraform ecosystem
-brew "hashicorp/tap/terraform" # Infrastructure as Code (tap needs `brew trust`; removed from core under BUSL)
+brew "hashicorp/tap/terraform", trusted: true  # Infrastructure as Code (removed from core under BUSL)
 # brew "terragrunt"            # Terraform wrapper
 if OS.mac?
   # Terraform linter. Dropped from homebrew-core in 2026-05 (BUSL); the upstream
   # tap ships a macOS-only cask. Linux gets it from deps-linux.
-  tap "terraform-linters/tap"  # needs `brew trust`
-  cask "terraform-linters/tap/tflint"
+  tap "terraform-linters/tap"
+  cask "terraform-linters/tap/tflint", trusted: true
 end
 brew "tfsec"                   # Terraform security scanner
 brew "terraform-docs"          # Generate Terraform documentation
@@ -146,14 +147,14 @@ brew "helm"                    # Kubernetes package manager
 brew "k9s"                     # Kubernetes TUI
 brew "argocd"                  # GitOps CD for Kubernetes
 brew "chart-testing"           # Helm chart testing and linting
-tap "siderolabs/tap"           # needs `brew trust`
-brew "siderolabs/tap/talosctl" # Talos Linux Kubernetes CLI
+tap "siderolabs/tap"
+brew "siderolabs/tap/talosctl", trusted: true  # Talos Linux Kubernetes CLI
 
 # ------------------------------------------------------------------------------
 # AWS
 # ------------------------------------------------------------------------------
-tap "oleksiimorozenko/tap"          # needs `brew trust` (personal tap)
-brew "oleksiimorozenko/tap/awsom"  # k9s-like TUI for AWS SSO
+tap "oleksiimorozenko/tap"          # personal tap
+brew "oleksiimorozenko/tap/awsom", trusted: true  # k9s-like TUI for AWS SSO
 brew "awscli"                       # AWS CLI v2
 
 # ------------------------------------------------------------------------------
@@ -163,8 +164,14 @@ if OS.mac?
   cask "azure-cli"             # Azure CLI. Moved from core to a macOS-only cask
                                # in 2026-10; Linux gets it from deps-linux.
 end
-tap "Azure/kubelogin"               # needs `brew trust`
-brew "Azure/kubelogin/kubelogin"  # Kubernetes login for Azure
+tap "Azure/kubelogin"
+brew "Azure/kubelogin/kubelogin", trusted: true  # Kubernetes login for Azure
+
+# ------------------------------------------------------------------------------
+# Observability & chat
+# ------------------------------------------------------------------------------
+brew "datadog-labs/pack/pup", trusted: true      # Datadog CLI
+brew "shaharia-lab/tap/slackcli", trusted: true  # Slack CLI (reads, unsent drafts)
 
 # ------------------------------------------------------------------------------
 # Containers & VMs
@@ -210,8 +217,7 @@ if OS.mac?
   # ----------------------------------------------------------------------------
   # Terminal
   cask "ghostty"                 # GPU-accelerated terminal
-  tap "manaflow-ai/cmux"         # needs `brew trust`
-  cask "cmux"                    # AI agent terminal with vertical tabs
+  cask "cmux"                    # AI agent terminal with vertical tabs (homebrew/cask)
 
   # AI Assistant Tools
   cask "claude-code"             # Terminal-based AI coding assistant
