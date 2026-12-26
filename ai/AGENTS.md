@@ -64,6 +64,7 @@ For Jira/Slack comments, PR and commit messages, and status updates:
   - Confluence page: its title.
   - PagerDuty incident: its number, linked to its incident URL.
   - Datadog monitor: its name, linked to its monitor URL.
+- After writing to Jira or Confluence, read the stored text back and check that the formatting rendered: headings, lists, links and code arrive as formatting, not as literal Markdown. Fix it in place when they don't.
 - No redundant timestamps. The platform already records when a comment or commit landed; don't write the date unless it carries meaning the timestamp doesn't.
 - Outcome over mechanism. Don't explain how something was made (via API vs. as code, which tool) unless it changes what the reader should do. For code, provenance already lives in the branch name, PR, and commit (with the ticket ID), so there's nothing to restate. Keep technical caveats (drift, non-IaC, manual steps) in the internal note or runbook, not in stakeholder-facing comments.
 - When a draft awaiting my approval changes, show the complete updated text again, not only the changed lines, because I approve the exact text that ships. End each revision round with the full draft in one block and a one-line note on what changed. A diff is fine as an extra for code and docs files, not as a replacement.
