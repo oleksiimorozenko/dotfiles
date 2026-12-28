@@ -61,7 +61,7 @@ When a secondary user needs a new brew tool, install it *as the owner*. If you'd
 rather every user self-serve brew, make the prefix group-writable by a shared
 group instead, but Homebrew warns against it and updates can re-break the perms.
 
-The group-writable recipe that actually holds (used on swpve): add both users
+The group-writable recipe that actually holds: add both users
 to a shared group (`users`), then `chgrp -R users` the prefix, `chmod -R g+w`,
 **setgid every dir** (`find "$PREFIX" -type d -exec chmod g+s {} +`) so new files
 inherit the group, and set **`umask 002`** for both users. Skipping setgid or
