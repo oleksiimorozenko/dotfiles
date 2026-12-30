@@ -14,6 +14,7 @@ The shareable part of my AI assistant setup: the tool-neutral `AGENTS.md` plus t
 - `bin/audit.sh`: report-only convergence check for a context; prints what still diverges from the unified layout. Usage: `ai/bin/audit.sh ~/obsidian/<ctx>`.
 - `bin/test-docstyle-lint.sh`: tests for `hooks/docstyle-lint.sh` in every payload shape it is wired into, plus manual mode.
 - `bin/test-docstyle-lint-cli.py`: tests for `hooks/docstyle-lint-cli.py` (inline text, files, heredocs, pipes, `bash -c`, HTML entities) in the Claude Code and Hermes payload shapes. Pass an overlay table to test its live rows.
+- `bin/vault-pull-push.sh`: takes a vault's remote commits and pushes the local ones without touching other sessions' staged, changed or new files; the sync-vault skill runs it. `bin/test-vault-pull-push.sh` tests it in throwaway repos. Usage: `ai/bin/vault-pull-push.sh ~/obsidian/<ctx>`.
 - `templates/`: per-context starting points (settings snippets, sync-vault and daily skills, daily note template, memory conventions, ticket-folder structure).
 - `context-setup.md`: new-machine setup and the convergence checklist for older contexts.
 

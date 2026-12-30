@@ -88,8 +88,8 @@ done < <(find "$VAULT/memory" -maxdepth 1 -name '*_*' 2>/dev/null)
 [[ -f "$VAULT/memory/MEMORY.md" ]] && ! grep -qi 'core facts' "$VAULT/memory/MEMORY.md" \
   && finding "memory/MEMORY.md: missing the core-facts preamble (templates/memory-conventions.md)"
 SK="$VAULT/_claude/skills"
-[[ -f "$SK/sync-vault/SKILL.md" ]] && ! grep -q 'pull --rebase' "$SK/sync-vault/SKILL.md" \
-  && finding "skills/sync-vault: not on pull --rebase (templates/sync-vault.md)"
+[[ -f "$SK/sync-vault/SKILL.md" ]] && ! grep -q 'pull-push\.sh' "$SK/sync-vault/SKILL.md" \
+  && finding "skills/sync-vault: doesn't push with vault-pull-push.sh (templates/sync-vault.md)"
 [[ -f "$SK/daily/SKILL.md" ]] \
   || finding "skills/daily/SKILL.md: missing (templates/daily.md; an old commands/daily.md moves there)"
 # CLAUDE.md doesn't import section files, so one no skill points at never loads

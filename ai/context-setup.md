@@ -34,7 +34,7 @@ One context is wired per machine; every machine shares the public layer.
    - adopt the secrets deny block
    - wire the docstyle hooks and SessionEnd nudges
    - point `autoMemoryDirectory` at `~/obsidian/<ctx>/memory`
-3. Commands: replace `sync-vault.md` with the template instance (`pull --rebase`, autocommit carve-out; note the carve-out in `_claude/git.md`). Add or refit `daily.md`.
+3. Commands: replace `commands/sync-vault.md` with a skill from the template (commits by path, pushes with `bin/vault-pull-push.sh`; note the autocommit carve-out in `_claude/git.md`). Add or refit `daily`. A scheduled job that commits to the vault should skip its run while `.git/sync-vault.lock` exists.
 3a. Section files: a setup from before the on-demand layout got them through `@` imports in `CLAUDE.md`, which no longer exist, so give each one its skill as in A.3 and rerun bootstrap. `audit.sh` lists the section files no skill points at.
 4. Memory: converge on `templates/memory-conventions.md`. Kebab-case renames via `git mv`, fix wikilinks and MEMORY.md lines, add the index preamble.
 5. Scripts under `_claude/bin/`: replace hardcoded home paths with `$HOME`; delete any local bootstrap copy (this repo's is canonical).
